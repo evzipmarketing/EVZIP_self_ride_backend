@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+model Permission {
+  id          String  @id @default(uuid(7))
+  resource    String
+  action      String
+  description String?
+  roles       Role[]
+
+  @@unique([resource, action])
+  @@map("permissions")
+}
+
+model Role {
+  id          String       @id @default(uuid(7))
+  name        String       @unique
+  permissions Permission[]
+  users       OpsUser[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@map("roles")
+}
+
+model OpsUser {
+  id           String        @id @default(uuid(7))
+  phone        String        @unique @db.VarChar(16)
+  email        String?       @unique
+  name         String
+  passwordHash String
+  roleId       String
+  role         Role          @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  status       AccountStatus @default(ACTIVE)
+  lastLoginAt  DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  auditLogs    AuditLog[]
+
+  @@index([roleId])
+  @@map("ops_users")
+}
+
+model Rider {
+  id                String        @id @default(uuid(7))
+  phone             String        @unique @db.VarChar(16)
+  name              String?
+  status            AccountStatus @default(ACTIVE)
+  licenseNumber     String?       @unique
+  licensePicUrl     String?
+  licenseVerifiedAt DateTime?
+  lastLoginAt       DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@map("riders")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid(7))
+  actorId    String?
+  actor      OpsUser? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  resource   String
+  resourceId String?
+  summary    String?
+  oldData    Json?
+  newData    Json?
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}
