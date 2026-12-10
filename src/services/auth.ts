@@ -28,7 +28,11 @@ export const issueTokens = async (user: AuthUser, transport: AuthTransport, res:
   if (transport === "web") {
     res.cookie("refresh_token", refreshToken, refreshCookieOptions)
   }
-  return { accessToken, refreshToken: transport === "mobile" ? refreshToken : undefined, user: publicUser(user) }
+  return { 
+    accessToken, 
+    refreshToken: transport === "mobile" ? refreshToken : undefined, 
+    user: publicUser(user) 
+  }
 }
 
 export const refreshAccess = async (token: string) => {

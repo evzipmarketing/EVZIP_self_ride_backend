@@ -5,3 +5,10 @@ export type UserContext = {
   status: string
   permissions: string[]
 }
+
+export type RiderContext = {
+  id: string
+  phone: string
+  name: string | null
+  status: string
+}

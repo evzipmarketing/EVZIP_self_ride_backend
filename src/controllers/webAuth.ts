@@ -18,7 +18,13 @@ export const webLogin = async (req: Request, res: Response) => {
     throw new AppError("Account is not active", 403)
   }
   await prisma.opsUser.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } })
-  await logAudit({ req, action: "LOGIN", resource: "OpsUser", resourceId: user.id, summary: `${user.role.name} ${user.phone} logged in` })
+  await logAudit({ 
+    req, 
+    action: "LOGIN", 
+    resource: "OpsUser", 
+    resourceId: user.id, 
+    summary: `${user.role.name} ${user.phone} logged in` 
+  })
   success(res, await issueTokens(user, "web", res))
 }
 

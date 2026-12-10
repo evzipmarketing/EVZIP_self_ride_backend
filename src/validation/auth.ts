@@ -10,3 +10,12 @@ export const webLoginSchema = z.object({
 export const mobileLoginSchema = z.object({
   phone
 })
+
+export const otpVerifySchema = z.object({
+  otp: z.string().regex(/^\d{6}$/, "Enter 6-digit OTP"),
+  sessionId: z.uuidv4()
+})
+
+export const riderRefreshSchema = z.object({
+  refreshToken: z.string().min(1),
+})
