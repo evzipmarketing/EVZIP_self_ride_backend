@@ -13,7 +13,8 @@ const envSchema = z.object({
   ADMIN_PHONE: z.string().default("9999999999"),
   ADMIN_EMAIL: z.string().default("admin@example.com"),
   ADMIN_PASSWORD: z.string().default("admin12345"),
-  OTP_API_KEY: z.string()
+  MSG91_AUTH_KEY: z.string().min(1),
+  MSG91_OTP_TEMPLATE_ID: z.string().min(1),
 })
 
 const parsed = envSchema.safeParse(process.env)

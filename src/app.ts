@@ -18,6 +18,7 @@ app.use(cors({
     allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"] 
 }))
 
+app.use(express.json())
 app.use(cookieParser())
 app.use(morgan("dev"))
 

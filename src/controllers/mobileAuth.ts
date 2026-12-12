@@ -4,9 +4,12 @@ import { envConfig } from "../config/env.js"
 import { redis, redisDel, redisGet, redisSet } from "../config/redis.js"
 import { AppError } from "../utils/errors.js"
 import { randomUUID } from "node:crypto"
-import { OtpResp } from "../types/otp.js"
+import { Msg91SendOtpResp, Msg91VerifyOtpResp } from "../types/otp.js"
 import { prisma } from "../database/prisma.js"
 import { issueRiderTokens, refreshRiderAccess, revokeRiderSession } from "../services/riderAuth.js"
+
+const MSG91_AUTH_KEY = envConfig.MSG91_AUTH_KEY
+const MSG91_OTP_TEMPLATE_ID = envConfig.MSG91_OTP_TEMPLATE_ID
 
 export const me = async (req: Request, res: Response) => {
   success(res, { user: req.rider })
@@ -23,14 +26,13 @@ export const logout = async (req: Request, res: Response) => {
 
 export const sendOtp = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const otpApi = envConfig.OTP_API_KEY
     const phone = req.body.phone as string
-    const endpoint = `https://2factor.in/API/V1/${otpApi}/SMS/${"+91"+phone}/AUTOGEN`
+    const endpoint = `https://control.msg91.com/api/v5/otp?template_id=${MSG91_OTP_TEMPLATE_ID}&mobile=91${phone}&otp_length=6&otp_expiry=5`
 
     //cooldown
     const cooldownKey = `cd:otp:${phone}`
     const acquired = await redis.set(cooldownKey, "1", {
-      expiration: { type: "EX", value: 30 },
+      expiration: { type: "EX", value: 15 },
       condition: "NX",
     })
     if (acquired !== "OK" ) {
@@ -47,22 +49,25 @@ export const sendOtp = async (req: Request, res: Response, next: NextFunction) =
       throw new AppError("Too many OTP requests this hour", 429)
     }
 
-    const response = await fetch(endpoint, { signal: AbortSignal.timeout(5000) })
-    if (!response.ok) {
+    const response = await fetch(
+      endpoint, 
+      { 
+        method: "POST", 
+        headers: { authkey: MSG91_AUTH_KEY },
+        signal: AbortSignal.timeout(5000) 
+      }
+    );
+
+    const data = (await response.json().catch(() => null)) as Msg91SendOtpResp | null
+    if (data?.type !== "success") {
+      console.error("MSG91 otp send failed", response.status, data)
       await redisDel(cooldownKey)
       throw new AppError("Could not send OTP", 502)
     }
 
-    const data = (await response.json()) as OtpResp
-    if (data.Status != "Success" || !data.Details) {
-      console.error("2Factor send failed", data)
-      await redisDel(cooldownKey)
-      throw new AppError(`failed to send otp. msg = ${data.Status}`, 502)
-    }
-
     const sessionId = randomUUID()
     const key = `otp:session:${sessionId}`
-    const value = JSON.stringify({ phone, otpProviderSessionId: data.Details })
+    const value = JSON.stringify({ phone })
 
     const ok = await redisSet(key, value, 300)
     if (!ok) {
@@ -79,12 +84,11 @@ export const sendOtp = async (req: Request, res: Response, next: NextFunction) =
 export const verifyOtp = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const {otp, sessionId} = req.body 
-
     const sessionKey = `otp:session:${sessionId}`
     const result = await redisGet(sessionKey)
     if(!result.ok || !result.value) throw new AppError("Couldnt find session, resend otp", 404) 
     
-    const sessionData = JSON.parse(result.value) as {otpProviderSessionId: string, phone: string}
+    const sessionData = JSON.parse(result.value) as { phone: string}
 
     const attemptsKey = `otp:attempts:${sessionId}`
     const attempts = await redis.incr(attemptsKey)
@@ -95,21 +99,22 @@ export const verifyOtp = async (req: Request, res: Response, next: NextFunction)
       throw new AppError("Too many attempts, resend OTP", 429)
     }
 
-    const otpApi = envConfig.OTP_API_KEY
-    const endpoint = `https://2factor.in/API/V1/${otpApi}/SMS/VERIFY/${sessionData.otpProviderSessionId}/${otp}`
-    const response = await fetch(endpoint, { signal: AbortSignal.timeout(5000) })
-    if (!response.ok) {
-      await redis.decr(attemptsKey)
-      throw new AppError("Could not send verification request", 502)
-    }
-
-    const data = (await response.json()) as OtpResp
-    if (data.Status !== "Success") {
-      if (data.Details === "OTP Expired") {
-        throw new AppError("OTP expired, resend OTP", 410)
+    const endpoint = `https://control.msg91.com/api/v5/otp/verify?otp=${otp}&mobile=91${sessionData.phone}`
+    const response = await fetch(
+      endpoint, 
+      { 
+        headers: { authkey: MSG91_AUTH_KEY },
+        signal: AbortSignal.timeout(5000) 
       }
-      console.error(data)
-      throw new AppError("Invalid OTP", 401)
+    );
+
+    const data = (await response.json().catch(() => null)) as Msg91VerifyOtpResp | null
+    if (data?.type !== "success") {
+      if (data?.message === "OTP not match") throw new AppError("Invalid OTP", 401)
+      if (data?.message === "OTP expired") throw new AppError("OTP expired, resend OTP", 410)
+      if (data?.message === "Mobile no. not found") throw new AppError("OTP expired, resend OTP", 410)
+      console.error("MSG91 verify failed", response.status, data)
+      throw new AppError("Could not verify OTP", 502)
     }
 
     await redisDel(sessionKey)
