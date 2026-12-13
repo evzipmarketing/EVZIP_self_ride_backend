@@ -5,7 +5,7 @@
 
 ```bash
 cp .env.example .env
-# fill DATABASE_URL, DIRECT_URL, JWT secrets
+# fill DATABASE_URL, JWT secrets
 npm install
 npm run build
 ```

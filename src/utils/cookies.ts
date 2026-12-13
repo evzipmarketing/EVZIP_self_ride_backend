@@ -1,7 +1,7 @@
 import type { Response } from "express"
 import { envConfig } from "../config/env.js"
 
-const isProd = envConfig.NODE_ENV === "prod"
+const isProd = envConfig.NODE_ENV === "production"
 
 export const refreshCookieOptions = {
   httpOnly: true,

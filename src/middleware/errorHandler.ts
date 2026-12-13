@@ -23,7 +23,7 @@ export const errorHandler = (err: any, _req: Request, res: Response, next: NextF
 
   if (status >= 500) {
     console.error(err)
-  } else if (envConfig.NODE_ENV !== "prod") {
+  } else if (envConfig.NODE_ENV !== "production") {
     console.warn(`${status} ${message}`)
   }
 
