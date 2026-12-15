@@ -11,10 +11,6 @@ import { issueRiderTokens, refreshRiderAccess, revokeRiderSession } from "../../
 const MSG91_AUTH_KEY = envConfig.MSG91_AUTH_KEY
 const MSG91_OTP_TEMPLATE_ID = envConfig.MSG91_OTP_TEMPLATE_ID
 
-export const me = async (req: Request, res: Response) => {
-  success(res, { user: req.rider })
-}
-
 export const refresh = async (req: Request, res: Response) => {
   success(res, await refreshRiderAccess(req.body.refreshToken))
 }
@@ -126,7 +122,8 @@ export const verifyOtp = async (req: Request, res: Response, next: NextFunction)
       },
       create:{
         phone: sessionData.phone,
-        lastLoginAt: new Date()
+        lastLoginAt: new Date(),
+        wallet: { create: {} }
       },
       update:{lastLoginAt: new Date()}
     })

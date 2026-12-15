@@ -3,9 +3,8 @@ import { prisma } from "../../database/prisma.js"
 import { envConfig } from "../../config/env.js"
 import { success } from "../../utils/http.js"
 import { createRazorpayOrder, verifyPayment } from "../../services/payments.js"
-import { nextTick } from "node:process"
+import { topupWallet } from "../../services/wallet.js"
 import { AppError } from "../../utils/errors.js"
-import { da } from "zod/locales"
 
 export const createTopupOrder = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -37,27 +36,48 @@ export const createTopupOrder = async (req: Request, res: Response, next: NextFu
     }
 }
 
+export const getWallet = async (req: Request, res: Response) => {
+    const riderId = req.rider!.id
+    const wallet = await prisma.wallet.findUnique({ where: { riderId } })
+    if (!wallet) {
+        throw new AppError("Wallet not found", 404)
+    }
+
+    success(res, { balance: wallet.balance })
+}
+
 export const topupOrderVerify = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const {orderId, paymentId, signature} = req.body
+        const { orderId, paymentId, signature } = req.body
         const riderId = req.rider!.id
 
-        const check = await prisma.paymentOrder.findUnique({ where: { riderId, razorpayOrderId: orderId}})
-        if (!check) throw new AppError("order id doesnt exist on rider", 404)
-        
-        if (verifyPayment(paymentId, orderId, signature)){
-            const payment = await prisma.paymentOrder.update({
-                where:{ riderId, razorpayOrderId: orderId},
-                data:{razorpayPaymentId: paymentId, paidAt: new Date()},
-                select: {amount: true}
-            })
-            success(res, {amount : payment.amount}, 200)
-        }else{
-            throw new AppError("verification failed")
+        if (!verifyPayment(paymentId, orderId, signature)) {
+            throw new AppError("Invalid payment signature", 400)
         }
 
-
+        const result = await topupWallet({ riderId, orderId, paymentId })
+        success(res, result, 200)
     } catch (error) {
         next(error)
     }
+}
+
+export const listTopups = async (req: Request, res: Response) => {
+    const riderId = req.rider!.id
+    const { limit, cursor } = req.query as unknown as { limit: number; cursor?: string }
+
+    const orders = await prisma.paymentOrder.findMany({
+        where: { riderId, status: "PAID" },
+        orderBy: [{ paidAt: "desc" }, { id: "desc" }],
+        take: limit + 1,
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+        select: { id: true, amount: true, paidAt: true, razorpayPaymentId: true },
+    })
+
+    const hasMore = orders.length > limit
+    const page = hasMore ? orders.slice(0, limit) : orders
+    success(res, {
+        items: page.map((order) => ({ paymentId: order.razorpayPaymentId, amount: order.amount, paidAt: order.paidAt })),
+        nextCursor: hasMore ? page[page.length - 1].id : null,
+    })
 }

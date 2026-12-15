@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { envConfig } from "../config/env.js"
 import { AppError } from "../utils/errors.js"
 
@@ -34,13 +34,11 @@ export const createRazorpayOrder = async (input: { amount: number; riderId: stri
 }
 
 export const verifyPayment = (razorpayPaymentId: string, orderId: string, razorpaySignature: string): boolean => {
-  const generated_signature = 
-     createHmac('sha256', envConfig.RAZORPAY_KEY_SECRET)
-    .update(orderId + '|' + razorpayPaymentId)
-    .digest('hex');
-  
-  if (generated_signature === razorpaySignature) {
-    return true
-  }
-  return false
+  const expected = createHmac("sha256", envConfig.RAZORPAY_KEY_SECRET)
+    .update(`${orderId}|${razorpayPaymentId}`)
+    .digest("hex")
+  const expectedBuf = Buffer.from(expected)
+  const givenBuf = Buffer.from(razorpaySignature)
+  if (expectedBuf.length !== givenBuf.length) return false
+  return timingSafeEqual(expectedBuf, givenBuf)
 }
