@@ -1,12 +1,12 @@
 import type { NextFunction, Request, Response } from "express"
-import { success } from "../utils/http.js"
-import { envConfig } from "../config/env.js"
-import { redis, redisDel, redisGet, redisSet } from "../config/redis.js"
-import { AppError } from "../utils/errors.js"
+import { success } from "../../utils/http.js"
+import { envConfig } from "../../config/env.js"
+import { redis, redisDel, redisGet, redisSet } from "../../config/redis.js"
+import { AppError } from "../../utils/errors.js"
 import { randomUUID } from "node:crypto"
-import { Msg91SendOtpResp, Msg91VerifyOtpResp } from "../types/otp.js"
-import { prisma } from "../database/prisma.js"
-import { issueRiderTokens, refreshRiderAccess, revokeRiderSession } from "../services/riderAuth.js"
+import { Msg91SendOtpResp, Msg91VerifyOtpResp } from "../../types/otp.js"
+import { prisma } from "../../database/prisma.js"
+import { issueRiderTokens, refreshRiderAccess, revokeRiderSession } from "../../services/riderAuth.js"
 
 const MSG91_AUTH_KEY = envConfig.MSG91_AUTH_KEY
 const MSG91_OTP_TEMPLATE_ID = envConfig.MSG91_OTP_TEMPLATE_ID

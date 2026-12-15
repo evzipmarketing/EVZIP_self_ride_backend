@@ -14,6 +14,8 @@ const envSchema = z.object({
   ADMIN_PASSWORD: z.string().default("admin12345"),
   MSG91_AUTH_KEY: z.string().min(1),
   MSG91_OTP_TEMPLATE_ID: z.string().min(1),
+  RAZORPAY_KEY_ID: z.string().min(1),
+  RAZORPAY_KEY_SECRET: z.string().min(1),
 })
 
 const parsed = envSchema.safeParse(process.env)

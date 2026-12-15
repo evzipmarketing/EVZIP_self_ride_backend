@@ -5,7 +5,7 @@ import {
   getRolesAndPermissions,
   renameRole,
   setRolePermissions,
-} from "../../controllers/roles.js"
+} from "../../controllers/web/roles.js"
 import { verifyToken } from "../../middleware/verifyToken.js"
 import { authorize } from "../../middleware/authorize.js"
 import { validate } from "../../middleware/validate.js"

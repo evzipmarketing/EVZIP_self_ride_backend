@@ -1,9 +1,9 @@
 import type { Request, Response } from "express"
-import { prisma } from "../database/prisma.js"
-import { success } from "../utils/http.js"
-import { AppError } from "../utils/errors.js"
-import { logAudit } from "../utils/audit.js"
-import { SEEDED_ROLES, type RoleName } from "../registry/roles.js"
+import { prisma } from "../../database/prisma.js"
+import { success } from "../../utils/http.js"
+import { AppError } from "../../utils/errors.js"
+import { logAudit } from "../../utils/audit.js"
+import { SEEDED_ROLES, type RoleName } from "../../registry/roles.js"
 
 const permissionKey = (permission: { resource: string; action: string }) => `${permission.resource}:${permission.action}`
 

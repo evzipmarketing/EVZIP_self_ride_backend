@@ -13,6 +13,23 @@ enum AccountStatus {
   DELETED
 }
 
+enum WalletTxType {
+  CREDIT
+  DEBIT
+}
+
+enum WalletTxRef {
+  TOPUP
+  RIDE
+  REFUND
+}
+
+enum PaymentStatus {
+  CREATED
+  PAID
+  FAILED
+}
+
 model Permission {
   id          String  @id @default(uuid(7))
   resource    String
@@ -54,20 +71,74 @@ model OpsUser {
 }
 
 model Rider {
-  id                String        @id @default(uuid(7))
-  phone             String        @unique @db.VarChar(16)
-  name              String?
-  email             String?
-  status            AccountStatus @default(ACTIVE)
+  id            String         @id @default(uuid(7))
+  phone         String         @unique @db.VarChar(16)
+  name          String?
+  email         String?
+  status        AccountStatus  @default(ACTIVE)
   // licenseNumber     String?       @unique
   // licensePicUrl     String?
   // licenseVerifiedAt DateTime?
-  lastLoginAt       DateTime?
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
+  lastLoginAt   DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  wallet        Wallet?
+  paymentOrders PaymentOrder[]
 
   @@map("riders")
 }
+
+model Wallet {
+  id           String         @id @default(uuid(7))
+  riderId      String         @unique
+  rider        Rider          @relation(fields: [riderId], references: [id], onDelete: Restrict)
+  balance      Int            @default(0) //in rupees
+  ledger       WalletLedger[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@map("wallets")
+}
+
+model WalletLedger {
+  id                String       @id @default(uuid(7))
+  walletId          String
+  wallet            Wallet       @relation(fields: [walletId], references: [id], onDelete: Restrict)
+  type              WalletTxType
+  refType           WalletTxRef
+  refId             String
+  amount            Int
+  balanceAfter      Int
+  note              String?
+  createdAt         DateTime     @default(now())
+
+  @@unique([refType, refId])
+  @@index([walletId, createdAt])
+  @@map("wallet_ledger")
+}
+
+model PaymentOrder {
+  id                String        @id @default(uuid(7))
+  riderId           String
+  rider             Rider         @relation(fields: [riderId], references: [id], onDelete: Restrict)
+  razorpayOrderId   String        @unique
+  razorpayPaymentId String?       @unique
+  amount            Int
+  status            PaymentStatus @default(CREATED)
+  method            String?
+  failureReason     String?
+  paidAt            DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([riderId, createdAt])
+  @@map("payment_orders")
+}
+/*
+If /verify fails or app is killed before calling it, money may still be captured — webhook credits wallet anyway. 
+So the app should treat /verify error as "pending", then poll GET /mobile/wallet, not as failure. 
+Never show "payment failed" from a server verify error.
+*/
 
 model AuditLog {
   id         String   @id @default(uuid(7))

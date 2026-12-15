@@ -1,10 +1,10 @@
-import { Router } from "express";
+import { Router } from "express"
 
 import authRouter from "./auth.js"
+import walletRouter from "./wallet.js"
 
 const r = Router()
 
-//auth
 r.use("/auth", authRouter)
-
+r.use("/wallet", walletRouter)
 export default r
