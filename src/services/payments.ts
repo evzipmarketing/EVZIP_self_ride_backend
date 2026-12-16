@@ -42,3 +42,11 @@ export const verifyPayment = (razorpayPaymentId: string, orderId: string, razorp
   if (expectedBuf.length !== givenBuf.length) return false
   return timingSafeEqual(expectedBuf, givenBuf)
 }
+
+export const verifyWebhookSignature = (rawBody: Buffer, signature: string): boolean => {
+  const expected = createHmac("sha256", envConfig.RAZORPAY_WEBHOOK_SECRET).update(rawBody).digest("hex")
+  const expectedBuf = Buffer.from(expected)
+  const givenBuf = Buffer.from(signature)
+  if (expectedBuf.length !== givenBuf.length) return false
+  return timingSafeEqual(expectedBuf, givenBuf)
+}

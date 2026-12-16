@@ -3,7 +3,7 @@ import { envConfig } from "./config/env.js"
 import { prisma } from "./database/prisma.js"
 import { redis } from "./config/redis.js"
 
-const server = app.listen(envConfig.PORT, () => console.log(`API listening on http://localhost:${envConfig.PORT}`))
+const server = app.listen(envConfig.PORT, () => console.log(`API listening on port ${envConfig.PORT}`))
 
 const shutdown = async () => {
   server.close()

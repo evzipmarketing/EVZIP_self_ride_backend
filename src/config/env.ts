@@ -16,6 +16,7 @@ const envSchema = z.object({
   MSG91_OTP_TEMPLATE_ID: z.string().min(1),
   RAZORPAY_KEY_ID: z.string().min(1),
   RAZORPAY_KEY_SECRET: z.string().min(1),
+  RAZORPAY_WEBHOOK_SECRET: z.string().min(1),
 })
 
 const parsed = envSchema.safeParse(process.env)
