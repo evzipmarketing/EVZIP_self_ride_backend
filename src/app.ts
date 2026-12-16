@@ -7,6 +7,7 @@ import { envConfig } from "./config/env.js"
 import { errorHandler } from "./middleware/errorHandler.js"
 import { AppError } from "./utils/errors.js"
 import apiRoutes from "./routes/index.js"
+import { razorpayWebhook } from "./controllers/mobile/webhook.js"
 
 const app = express()
 const origins = envConfig.CORS_ORIGINS.split(",").map((origin) => origin.trim()).filter(Boolean)
@@ -17,6 +18,9 @@ app.use(cors({
     credentials: true, 
     allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"] 
 }))
+
+// Razorpay signs the raw request body, so this route must be mounted before express.json()
+app.post("/mobile/payments/webhook", express.raw({ type: "application/json" }), razorpayWebhook)
 
 app.use(express.json())
 app.use(cookieParser())

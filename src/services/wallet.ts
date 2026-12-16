@@ -8,7 +8,7 @@ export const topupWallet = async (input: { riderId: string; orderId: string; pay
       throw new AppError("Payment order not found", 404)
     }
     if (order.status === "FAILED") {
-      throw new AppError("Payment order is not payable", 409)
+      throw new AppError("Payment order failed.", 409)
     }
 
     const claim = await tx.paymentOrder.updateMany({
