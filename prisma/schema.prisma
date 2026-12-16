@@ -71,19 +71,21 @@ model OpsUser {
 }
 
 model Rider {
-  id            String         @id @default(uuid(7))
-  phone         String         @unique @db.VarChar(16)
-  name          String?
-  email         String?
-  status        AccountStatus  @default(ACTIVE)
+  id                        String         @id @default(uuid(7))
+  phone                     String         @unique @db.VarChar(16)
+  name                      String?
+  email                     String?
+  status                    AccountStatus  @default(ACTIVE)
   // licenseNumber     String?       @unique
   // licensePicUrl     String?
   // licenseVerifiedAt DateTime?
-  lastLoginAt   DateTime?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  wallet        Wallet?
-  paymentOrders PaymentOrder[]
+  pushToken                 String?        @unique @db.VarChar(255)
+  promoNotificationsEnabled Boolean        @default(true)
+  lastLoginAt               DateTime?
+  createdAt                 DateTime       @default(now())
+  updatedAt                 DateTime       @updatedAt
+  wallet                    Wallet?
+  paymentOrders             PaymentOrder[]
 
   @@map("riders")
 }
