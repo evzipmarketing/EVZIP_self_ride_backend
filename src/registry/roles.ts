@@ -6,7 +6,19 @@ export const allPermissions = PERMISSION_REGISTRY.flatMap((group) => group.actio
 
 export const DEFAULT_ROLE_PERMISSIONS: Record<RoleName, string[]> = {
   ADMIN: allPermissions,
-  OPS: ["user:read", "role:read", "role:assign_perm", "auditLog:read"],
+  OPS: [
+    "user:read",
+    "role:read",
+    "auditLog:read",
+    "hub:read",
+    "hub:create",
+    "hub:edit",
+    "hub:delete",
+    "vehicle:read",
+    "vehicle:create",
+    "vehicle:edit",
+    "vehicle:delete",
+  ],
 }
 
 export const SEEDED_ROLES = Object.keys(DEFAULT_ROLE_PERMISSIONS) as RoleName[]

@@ -11,6 +11,14 @@ export const PERMISSION_REGISTRY = [
     resource: "auditLog", 
     actions: ["read"]
   },
+  { 
+    resource: "hub", 
+    actions: ["read", "create", "edit", "delete"] 
+  },
+  { 
+    resource: "vehicle", 
+    actions: ["read", "create", "edit", "delete"] 
+  },
 ] as const
 
 export type AppResource = (typeof PERMISSION_REGISTRY)[number]["resource"]

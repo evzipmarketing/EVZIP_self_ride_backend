@@ -21,7 +21,10 @@ export const verifyToken = async (req: Request, _res: Response, next: NextFuncti
   }
 
   const session = await redisGet(`session:${decoded.userId}`)
-  if (session.ok && session.value !== decoded.sessionId) {
+  if (!session.ok) {
+    throw new AppError("Session service unavailable", 503)
+  }
+  if (session.value !== decoded.sessionId) {
     throw new AppError("Session expired", 401)
   }
 

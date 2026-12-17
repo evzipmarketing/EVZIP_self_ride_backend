@@ -22,7 +22,10 @@ const publicUser = (user: AuthUser) => ({
 
 export const issueTokens = async (user: AuthUser, transport: AuthTransport, res: Response) => {
   const sessionId = randomUUID()
-  await redisSet(`session:${user.id}`, sessionId, sessionTtl)
+  const saved = await redisSet(`session:${user.id}`, sessionId, sessionTtl)
+  if (!saved) {
+    throw new AppError("Session service unavailable", 503)
+  }
   const accessToken = signAccessToken({ userId: user.id, sessionId, role: user.role.name })
   const refreshToken = signRefreshToken({ userId: user.id, sessionId })
   if (transport === "web") {
@@ -43,7 +46,10 @@ export const refreshAccess = async (token: string) => {
     throw new AppError("Invalid refresh token", 403)
   }
   const session = await redisGet(`session:${decoded.userId}`)
-  if (session.ok && session.value !== decoded.sessionId) {
+  if (!session.ok) {
+    throw new AppError("Session service unavailable", 503)
+  }
+  if (session.value !== decoded.sessionId) {
     throw new AppError("Session expired", 401)
   }
   const user = await prisma.opsUser.findUnique({ where: { id: decoded.userId }, include: { role: true } })
@@ -58,10 +64,15 @@ export const refreshAccess = async (token: string) => {
 }
 
 export const revokeSession = async (token: string) => {
+  let decoded
   try {
-    const decoded = verifyRefreshToken(token)
-    await redisDel(`session:${decoded.userId}`)
+    decoded = verifyRefreshToken(token)
   } catch {
     // Expired or invalid token; nothing to revoke.
+    return
+  }
+  const removed = await redisDel(`session:${decoded.userId}`)
+  if (!removed) {
+    throw new AppError("Session service unavailable", 503)
   }
 }

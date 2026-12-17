@@ -6,7 +6,7 @@ export type RefreshPayload = { userId: string; sessionId: string }
 export type RiderTokenPayload = { userId: string; sessionId: string }
 
 export const signAccessToken = (payload: AccessPayload) => {
-  return jwt.sign(payload, envConfig.JWT_SECRET, { expiresIn: "4h" })
+  return jwt.sign(payload, envConfig.JWT_SECRET, { expiresIn: "3h" })
 }
 
 export const signRefreshToken = (payload: RefreshPayload) => {

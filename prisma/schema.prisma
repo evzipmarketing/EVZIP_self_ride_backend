@@ -90,6 +90,46 @@ model Rider {
   @@map("riders")
 }
 
+model Hub {
+  id        String    @id @default(uuid(7))
+  name      String
+  hubCode   String    @unique @db.VarChar(20)
+  city      String
+  state     String
+  address   String
+  pinCode   String    @db.Char(6)
+  latitude  Float?
+  longitude Float?
+  isActive  Boolean   @default(true)
+  deletedAt DateTime?
+  vehicles  Vehicle[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([city])
+  @@index([deletedAt])
+  @@map("hubs")
+}
+
+model Vehicle {
+  id                 String    @id @default(uuid(7))
+  registrationNumber String    @unique @db.VarChar(15)
+  hubId              String
+  hub                Hub       @relation(fields: [hubId], references: [id], onDelete: Restrict)
+  make               String?
+  model              String?
+  color              String?
+  year               Int?
+  isActive           Boolean   @default(true)
+  deletedAt          DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([hubId])
+  @@index([deletedAt])
+  @@map("vehicles")
+}
+
 model Wallet {
   id           String         @id @default(uuid(7))
   riderId      String         @unique
