@@ -1,8 +1,13 @@
-import { Router } from "express";
+import { Router } from "express"
 
+import auditRouter from "./audit.js"
 import authRouter from "./auth.js"
 import hubsRouter from "./hubs.js"
+import paymentsRouter from "./payments.js"
 import rbacRoutes from "./rbac.js"
+import ridersRouter from "./riders.js"
+import ridesRouter from "./rides.js"
+import usersRouter from "./users.js"
 import vehiclesRouter from "./vehicles.js"
 
 const r = Router()
@@ -10,6 +15,16 @@ const r = Router()
 r.use("/auth", authRouter)
 
 r.use("/rbac", rbacRoutes)
+
+r.use("/users", usersRouter)
+
+r.use("/riders", ridersRouter)
+
+r.use("/payments", paymentsRouter)
+
+r.use("/audit-logs", auditRouter)
+
+r.use("/rides", ridesRouter)
 
 r.use("/hubs", hubsRouter)
 

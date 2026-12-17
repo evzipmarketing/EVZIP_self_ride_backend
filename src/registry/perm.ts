@@ -1,7 +1,7 @@
 export const PERMISSION_REGISTRY = [
   { 
     resource: "user", 
-    actions: ["read", "role:assign", "status:update"] 
+    actions: ["read", "create", "edit", "role:assign", "status:update"] 
   },
   { 
     resource: "role", 
@@ -18,6 +18,18 @@ export const PERMISSION_REGISTRY = [
   { 
     resource: "vehicle", 
     actions: ["read", "create", "edit", "delete"] 
+  },
+  {
+    resource: "rider",
+    actions: ["read", "status:update"]
+  },
+  {
+    resource: "payment",
+    actions: ["read"]
+  },
+  {
+    resource: "ride",
+    actions: ["read"]
   },
 ] as const
 

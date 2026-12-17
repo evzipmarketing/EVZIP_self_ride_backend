@@ -18,6 +18,10 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<RoleName, string[]> = {
     "vehicle:create",
     "vehicle:edit",
     "vehicle:delete",
+    "rider:read",
+    "rider:status:update",
+    "payment:read",
+    "ride:read",
   ],
 }
 

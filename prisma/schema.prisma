@@ -30,6 +30,12 @@ enum PaymentStatus {
   FAILED
 }
 
+enum RideStatus {
+  ACTIVE
+  ENDED
+  CANCELLED
+}
+
 model Permission {
   id          String  @id @default(uuid(7))
   resource    String
@@ -86,6 +92,7 @@ model Rider {
   updatedAt                 DateTime       @updatedAt
   wallet                    Wallet?
   paymentOrders             PaymentOrder[]
+  rides                     Ride[]
 
   @@map("riders")
 }
@@ -124,10 +131,30 @@ model Vehicle {
   deletedAt          DateTime?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
+  rides              Ride[]
 
   @@index([hubId])
   @@index([deletedAt])
   @@map("vehicles")
+}
+
+model Ride {
+  id         String     @id @default(uuid(7))
+  riderId    String
+  rider      Rider      @relation(fields: [riderId], references: [id], onDelete: Restrict)
+  vehicleId  String
+  vehicle    Vehicle    @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  status     RideStatus @default(ACTIVE)
+  startedAt  DateTime   @default(now())
+  endedAt    DateTime?
+  fareAmount Int? // rupees
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@index([riderId, createdAt])
+  @@index([vehicleId, createdAt])
+  @@index([status])
+  @@map("rides")
 }
 
 model Wallet {
