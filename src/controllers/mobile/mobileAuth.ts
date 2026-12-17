@@ -6,7 +6,13 @@ import { AppError } from "../../utils/errors.js"
 import { randomUUID } from "node:crypto"
 import { Msg91SendOtpResp, Msg91VerifyOtpResp } from "../../types/otp.js"
 import { prisma } from "../../database/prisma.js"
-import { issueRiderTokens, refreshRiderAccess, revokeRiderSession } from "../../services/riderAuth.js"
+import {
+  getRiderProfile,
+  issueRiderTokens,
+  refreshRiderAccess,
+  revokeRiderSession,
+  updateRiderProfile,
+} from "../../services/riderAuth.js"
 
 const MSG91_AUTH_KEY = envConfig.MSG91_AUTH_KEY
 const MSG91_OTP_TEMPLATE_ID = envConfig.MSG91_OTP_TEMPLATE_ID
@@ -18,6 +24,23 @@ export const refresh = async (req: Request, res: Response) => {
 export const logout = async (req: Request, res: Response) => {
   await revokeRiderSession(req.body.refreshToken)
   success(res, { message: "Logged out" })
+}
+
+export const getMe = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    success(res, await getRiderProfile(req.rider!.id))
+  } catch (error) {
+    next(error)
+  }
+}
+
+export const updateMe = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { name, email } = req.body as { name: string | null; email: string | null }
+    success(res, await updateRiderProfile(req.rider!.id, { name, email }))
+  } catch (error) {
+    next(error)
+  }
 }
 
 export const sendOtp = async (req: Request, res: Response, next: NextFunction) => {

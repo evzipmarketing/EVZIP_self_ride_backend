@@ -82,6 +82,7 @@ export const verifyRiderToken = async (req: Request, _res: Response, next: NextF
     id: rider.id,
     phone: rider.phone,
     name: rider.name,
+    email: rider.email,
     status: rider.status,
   }
   next()
