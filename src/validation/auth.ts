@@ -20,7 +20,11 @@ export const riderRefreshSchema = z.object({
   refreshToken: z.string().min(1),
 })
 
-export const updateProfileSchema = z.object({
-  name: z.string().trim().min(2).max(80).nullable(),
-  email: z.string().trim().email().max(120).nullable(),
+/** Matches FE `toProfileUpdatePayload`: empty fields become null. */
+export const updateRiderProfileSchema = z.object({
+  name: z.union([z.string().trim().min(2, "Enter at least 2 characters").max(80), z.null()]),
+  email: z.union([
+    z.string().trim().email("Enter a valid email").max(120),
+    z.null(),
+  ]),
 })

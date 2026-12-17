@@ -22,6 +22,43 @@ export const publicRider = (rider: RiderAuthUser) => ({
   status: rider.status,
 })
 
+export const getRiderProfile = async (riderId: string) => {
+  const rider = await prisma.rider.findUnique({ where: { id: riderId } })
+  if (!rider) {
+    throw new AppError("User no longer exists", 401)
+  }
+  if (rider.status !== "ACTIVE") {
+    throw new AppError("Account is not active", 403)
+  }
+  return { user: publicRider(rider) }
+}
+
+export const updateRiderProfile = async (
+  riderId: string,
+  input: { name: string | null; email: string | null }
+) => {
+  try {
+    const rider = await prisma.rider.update({
+      where: { id: riderId },
+      data: {
+        name: input.name,
+        email: input.email,
+      },
+    })
+    return { user: publicRider(rider) }
+  } catch (error: unknown) {
+    if (
+      error &&
+      typeof error === "object" &&
+      "code" in error &&
+      (error as { code: string }).code === "P2002"
+    ) {
+      throw new AppError("Email is already in use", 409)
+    }
+    throw error
+  }
+}
+
 export const issueRiderTokens = async (rider: RiderAuthUser) => {
   const sessionId = randomUUID()
   const saved = await redisSet(`session:app:${rider.id}`, sessionId, sessionTtl)
