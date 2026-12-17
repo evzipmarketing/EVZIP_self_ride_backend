@@ -53,6 +53,6 @@ export const razorpayWebhook = async (req: Request, res: Response) => {
             data: { failureReason: payment.error_description ?? "Payment failed" },
         })
     }
-
+    console.log("Razorpay webhook: \n", event)
     return res.json({ received: true })
 }
