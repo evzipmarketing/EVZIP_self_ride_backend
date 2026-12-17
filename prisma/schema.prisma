@@ -11,6 +11,8 @@ enum AccountStatus {
   ACTIVE
   SUSPENDED
   DELETED
+  TERMINATED
+  BLACKLISTED
 }
 
 enum WalletTxType {

@@ -15,7 +15,7 @@ export const webLogin = async (req: Request, res: Response) => {
     throw new AppError("Invalid phone or password", 401)
   }
   if (user.status !== "ACTIVE") {
-    throw new AppError("Account is not active", 403)
+    throw new AppError(`Account is ${user.status.toLowerCase()}. Contact admin.`, 403)
   }
   await prisma.opsUser.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } })
   await logAudit({ 
@@ -26,6 +26,10 @@ export const webLogin = async (req: Request, res: Response) => {
     summary: `${user.role.name} ${user.phone} logged in` 
   })
   success(res, await issueTokens(user, "web", res))
+}
+
+export const webMe = (req: Request, res: Response) => {
+  success(res, { user: req.user })
 }
 
 export const webRefresh = async (req: Request, res: Response) => {

@@ -1,0 +1,3 @@
+-- AlterEnum
+ALTER TYPE "AccountStatus" ADD VALUE 'TERMINATED';
+ALTER TYPE "AccountStatus" ADD VALUE 'BLACKLISTED';

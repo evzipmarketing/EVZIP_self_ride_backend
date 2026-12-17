@@ -19,7 +19,7 @@ export const updateUserSchema = z.object({
 }).strict()
 
 export const updateUserStatusSchema = z.object({
-  status: z.enum(["ACTIVE", "SUSPENDED"]),
+  status: z.enum(["ACTIVE", "SUSPENDED", "TERMINATED", "BLACKLISTED"]),
 }).strict()
 
 export const listUsersQuerySchema = z.object({
@@ -27,7 +27,7 @@ export const listUsersQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
   search: z.string().trim().max(100).optional(),
   roleId: z.string().uuid("roleId must be a valid UUID").optional(),
-  status: z.enum(["ACTIVE", "SUSPENDED", "DELETED"]).optional(),
+  status: z.enum(["ACTIVE", "SUSPENDED", "DELETED", "TERMINATED", "BLACKLISTED"]).optional(),
 })
 
 export type CreateUserInput = z.infer<typeof createUserSchema>
