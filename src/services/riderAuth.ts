@@ -10,13 +10,15 @@ export type RiderAuthUser = {
   id: string
   phone: string
   name: string | null
+  email: string | null
   status: string
 }
 
-const publicRider = (rider: RiderAuthUser) => ({
+export const publicRider = (rider: RiderAuthUser) => ({
   id: rider.id,
   phone: rider.phone,
   name: rider.name,
+  email: rider.email,
   status: rider.status,
 })
 

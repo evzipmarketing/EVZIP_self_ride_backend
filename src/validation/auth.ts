@@ -19,3 +19,8 @@ export const otpVerifySchema = z.object({
 export const riderRefreshSchema = z.object({
   refreshToken: z.string().min(1),
 })
+
+export const updateProfileSchema = z.object({
+  name: z.string().trim().min(2).max(80).nullable(),
+  email: z.string().trim().email().max(120).nullable(),
+})

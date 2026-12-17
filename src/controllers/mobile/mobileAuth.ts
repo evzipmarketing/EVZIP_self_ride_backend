@@ -6,10 +6,20 @@ import { AppError } from "../../utils/errors.js"
 import { randomUUID } from "node:crypto"
 import { Msg91SendOtpResp, Msg91VerifyOtpResp } from "../../types/otp.js"
 import { prisma } from "../../database/prisma.js"
-import { issueRiderTokens, refreshRiderAccess, revokeRiderSession } from "../../services/riderAuth.js"
+import { issueRiderTokens, publicRider, refreshRiderAccess, revokeRiderSession } from "../../services/riderAuth.js"
 
 const MSG91_AUTH_KEY = envConfig.MSG91_AUTH_KEY
 const MSG91_OTP_TEMPLATE_ID = envConfig.MSG91_OTP_TEMPLATE_ID
+
+export const me = async (req: Request, res: Response) => {
+  success(res, { user: req.rider })
+}
+
+export const updateMe = async (req: Request, res: Response) => {
+  const { name, email } = req.body as { name: string | null; email: string | null }
+  const rider = await prisma.rider.update({ where: { id: req.rider!.id }, data: { name, email } })
+  success(res, { user: publicRider(rider) })
+}
 
 export const refresh = async (req: Request, res: Response) => {
   success(res, await refreshRiderAccess(req.body.refreshToken))
