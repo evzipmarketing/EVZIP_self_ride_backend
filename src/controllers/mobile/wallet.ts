@@ -43,7 +43,11 @@ export const getWallet = async (req: Request, res: Response) => {
         throw new AppError("Wallet not found", 404)
     }
 
-    success(res, { balance: wallet.balance })
+    success(res, {
+        balance: wallet.topupBalance + wallet.referralBalance,
+        topupBalance: wallet.topupBalance,
+        referralBalance: wallet.referralBalance,
+    })
 }
 
 export const topupOrderVerify = async (req: Request, res: Response, next: NextFunction) => {

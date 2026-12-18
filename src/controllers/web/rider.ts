@@ -17,8 +17,17 @@ const riderSelect = {
   lastLoginAt: true,
   createdAt: true,
   updatedAt: true,
-  wallet: { select: { balance: true } },
+  wallet: { select: { topupBalance: true, referralBalance: true } },
 } satisfies Prisma.RiderSelect
+
+const withWalletBalance = <T extends { wallet: { topupBalance: number; referralBalance: number } | null }>(rider: T) => ({
+  ...rider,
+  wallet: rider.wallet && {
+    balance: rider.wallet.topupBalance + rider.wallet.referralBalance,
+    topupBalance: rider.wallet.topupBalance,
+    referralBalance: rider.wallet.referralBalance,
+  },
+})
 
 const requireRider = async (id: string) => {
   const rider = await prisma.rider.findUnique({ where: { id } })
@@ -39,7 +48,7 @@ export const listRiders = async (req: Request, res: Response) => {
       { email: { contains: search, mode: "insensitive" } },
     ]
   }
-  const [items, total] = await Promise.all([
+  const [rows, total] = await Promise.all([
     prisma.rider.findMany({
       where,
       select: riderSelect,
@@ -49,7 +58,7 @@ export const listRiders = async (req: Request, res: Response) => {
     }),
     prisma.rider.count({ where }),
   ])
-  success(res, { items, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } })
+  success(res, { items: rows.map(withWalletBalance), pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } })
 }
 
 export const getRider = async (req: Request, res: Response) => {
@@ -76,7 +85,7 @@ export const getRider = async (req: Request, res: Response) => {
   if (!rider) {
     throw new AppError("Rider not found", 404)
   }
-  success(res, { rider })
+  success(res, { rider: withWalletBalance(rider) })
 }
 
 export const updateRiderStatus = async (req: Request, res: Response) => {
@@ -99,5 +108,5 @@ export const updateRiderStatus = async (req: Request, res: Response) => {
     oldData: { status: existing.status },
     newData: { status: rider.status },
   })
-  success(res, { rider })
+  success(res, { rider: withWalletBalance(rider) })
 }

@@ -55,7 +55,7 @@ export const applyReferralInTx = async (tx: Prisma.TransactionClient, riderId: s
   })
   const referrerWallet = await tx.wallet.update({
     where: { riderId: referrer.id },
-    data: { balance: { increment: REFERRER_REWARD } },
+    data: { referralBalance: { increment: REFERRER_REWARD } },
   })
   await tx.walletLedger.create({
     data: {
@@ -64,12 +64,12 @@ export const applyReferralInTx = async (tx: Prisma.TransactionClient, riderId: s
       refType: "REFERRAL",
       refId: `${referral.id}:referrer`,
       amount: REFERRER_REWARD,
-      balanceAfter: referrerWallet.balance,
+      balanceAfter: referrerWallet.topupBalance + referrerWallet.referralBalance,
     },
   })
   const refereeWallet = await tx.wallet.update({
     where: { riderId },
-    data: { balance: { increment: REFEREE_REWARD } },
+    data: { referralBalance: { increment: REFEREE_REWARD } },
   })
   await tx.walletLedger.create({
     data: {
@@ -78,7 +78,7 @@ export const applyReferralInTx = async (tx: Prisma.TransactionClient, riderId: s
       refType: "REFERRAL",
       refId: `${referral.id}:referee`,
       amount: REFEREE_REWARD,
-      balanceAfter: refereeWallet.balance,
+      balanceAfter: refereeWallet.topupBalance + refereeWallet.referralBalance,
     },
   })
   return referral

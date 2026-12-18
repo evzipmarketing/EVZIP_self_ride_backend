@@ -19,13 +19,16 @@ export const topupWallet = async (input: { riderId: string; orderId: string; pay
     if (claim.count === 0) {
       // already credited by an earlier verify or webhook: return current balance, do not credit again
       const wallet = await tx.wallet.findUnique({ where: { riderId: input.riderId } })
-      return { amount: order.amount, balance: wallet?.balance ?? 0 }
+      const topupBalance = wallet?.topupBalance ?? 0
+      const referralBalance = wallet?.referralBalance ?? 0
+      return { amount: order.amount, balance: topupBalance + referralBalance, topupBalance, referralBalance }
     }
 
     const wallet = await tx.wallet.update({
       where: { riderId: input.riderId },
-      data: { balance: { increment: order.amount } },
+      data: { topupBalance: { increment: order.amount } },
     })
+    const balance = wallet.topupBalance + wallet.referralBalance
 
     await tx.walletLedger.create({
       data: {
@@ -34,10 +37,10 @@ export const topupWallet = async (input: { riderId: string; orderId: string; pay
         refType: "TOPUP",
         refId: input.paymentId,
         amount: order.amount,
-        balanceAfter: wallet.balance,
+        balanceAfter: balance,
       },
     })
 
-    return { amount: order.amount, balance: wallet.balance }
+    return { amount: order.amount, balance, topupBalance: wallet.topupBalance, referralBalance: wallet.referralBalance }
   })
 }

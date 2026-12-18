@@ -170,13 +170,14 @@ model Ride {
 }
 
 model Wallet {
-  id           String         @id @default(uuid(7))
-  riderId      String         @unique
-  rider        Rider          @relation(fields: [riderId], references: [id], onDelete: Restrict)
-  balance      Int            @default(0) //in rupees
-  ledger       WalletLedger[]
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
+  id              String         @id @default(uuid(7))
+  riderId         String         @unique
+  rider           Rider          @relation(fields: [riderId], references: [id], onDelete: Restrict)
+  topupBalance    Int            @default(0) //in rupees, refundable
+  referralBalance Int            @default(0) //in rupees, non-refundable
+  ledger          WalletLedger[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
 
   @@map("wallets")
 }
