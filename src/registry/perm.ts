@@ -31,6 +31,10 @@ export const PERMISSION_REGISTRY = [
     resource: "ride",
     actions: ["read"]
   },
+  {
+    resource: "ledger",
+    actions: ["read"]
+  },
 ] as const
 
 export type AppResource = (typeof PERMISSION_REGISTRY)[number]["resource"]

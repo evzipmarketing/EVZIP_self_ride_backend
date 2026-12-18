@@ -24,6 +24,13 @@ enum WalletTxRef {
   TOPUP
   RIDE
   REFUND
+  REFERRAL
+}
+
+enum ReferralStatus {
+  PENDING
+  REWARDED
+  CANCELLED
 }
 
 enum PaymentStatus {
@@ -89,12 +96,15 @@ model Rider {
   // licenseVerifiedAt DateTime?
   pushToken                 String?        @unique @db.VarChar(255)
   promoNotificationsEnabled Boolean        @default(true)
+  referralCode              String?        @unique @db.VarChar(12)
   lastLoginAt               DateTime?
   createdAt                 DateTime       @default(now())
   updatedAt                 DateTime       @updatedAt
   wallet                    Wallet?
   paymentOrders             PaymentOrder[]
   rides                     Ride[]
+  referralsGiven            Referral[]     @relation("ReferralReferrer")
+  referralReceived          Referral?      @relation("ReferralReferee")
 
   @@map("riders")
 }
@@ -186,6 +196,24 @@ model WalletLedger {
   @@unique([refType, refId])
   @@index([walletId, createdAt])
   @@map("wallet_ledger")
+}
+
+model Referral {
+  id             String         @id @default(uuid(7))
+  referrerId     String
+  referrer       Rider          @relation("ReferralReferrer", fields: [referrerId], references: [id], onDelete: Restrict)
+  refereeId      String         @unique
+  referee        Rider          @relation("ReferralReferee", fields: [refereeId], references: [id], onDelete: Restrict)
+  code           String         @db.VarChar(12)
+  status         ReferralStatus @default(PENDING)
+  referrerReward Int
+  refereeReward  Int
+  rewardedAt     DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([referrerId])
+  @@map("referrals")
 }
 
 model PaymentOrder {

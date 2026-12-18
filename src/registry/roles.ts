@@ -22,6 +22,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<RoleName, string[]> = {
     "rider:status:update",
     "payment:read",
     "ride:read",
+    "ledger:read",
   ],
 }
 

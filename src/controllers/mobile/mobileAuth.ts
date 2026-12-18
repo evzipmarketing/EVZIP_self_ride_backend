@@ -6,6 +6,7 @@ import { AppError } from "../../utils/errors.js"
 import { randomUUID } from "node:crypto"
 import { Msg91SendOtpResp, Msg91VerifyOtpResp } from "../../types/otp.js"
 import { prisma } from "../../database/prisma.js"
+import { applyReferralInTx } from "../../services/referral.js"
 import {
   getRiderProfile,
   issueRiderTokens,
@@ -102,7 +103,7 @@ export const sendOtp = async (req: Request, res: Response, next: NextFunction) =
 
 export const verifyOtp = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const {otp, sessionId} = req.body 
+    const { otp, sessionId, referralCode } = req.body as { otp: string; sessionId: string; referralCode?: string }
     const sessionKey = `otp:session:${sessionId}`
     const result = await redisGet(sessionKey)
     if(!result.ok || !result.value) throw new AppError("Couldnt find session, resend otp", 404) 
@@ -139,17 +140,25 @@ export const verifyOtp = async (req: Request, res: Response, next: NextFunction)
     await redisDel(sessionKey)
     await redisDel(attemptsKey)
 
-    const rider = await prisma.rider.upsert({
-      where:{
-        phone: sessionData.phone
-      },
-      create:{
-        phone: sessionData.phone,
-        lastLoginAt: new Date(),
-        wallet: { create: {} }
-      },
-      update:{lastLoginAt: new Date()}
-    })
+    const existing = await prisma.rider.findUnique({ where: { phone: sessionData.phone }, select: { id: true } })
+    if (existing && referralCode) {
+      throw new AppError("Referral code can only be used for new accounts", 400)
+    }
+    const rider = existing
+      ? await prisma.rider.update({ where: { id: existing.id }, data: { lastLoginAt: new Date() } })
+      : await prisma.$transaction(async (tx) => {
+          const created = await tx.rider.create({
+            data: {
+              phone: sessionData.phone,
+              lastLoginAt: new Date(),
+              wallet: { create: {} },
+            },
+          })
+          if (referralCode) {
+            await applyReferralInTx(tx, created.id, referralCode)
+          }
+          return created
+        })
 
     success(res, await issueRiderTokens(rider))
   } catch (error) {
