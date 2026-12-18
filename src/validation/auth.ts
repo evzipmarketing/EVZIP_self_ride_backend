@@ -8,13 +8,13 @@ export const webLoginSchema = z.object({
 })
 
 export const mobileLoginSchema = z.object({
-  phone
+  phone,
+  referralCode: z.string().trim().min(4).max(12).transform((value) => value.toUpperCase()).optional(),
 })
 
 export const otpVerifySchema = z.object({
   otp: z.string().regex(/^\d{6}$/, "Enter 6-digit OTP"),
   sessionId: z.uuidv4(),
-  referralCode: z.string().trim().min(4).max(12).transform((value) => value.toUpperCase()).optional(),
 })
 
 export const riderRefreshSchema = z.object({

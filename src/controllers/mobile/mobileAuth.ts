@@ -6,7 +6,7 @@ import { AppError } from "../../utils/errors.js"
 import { randomUUID } from "node:crypto"
 import { Msg91SendOtpResp, Msg91VerifyOtpResp } from "../../types/otp.js"
 import { prisma } from "../../database/prisma.js"
-import { applyReferralInTx } from "../../services/referral.js"
+import { applyReferralInTx, validateReferralCode } from "../../services/referral.js"
 import {
   getRiderProfile,
   issueRiderTokens,
@@ -46,7 +46,14 @@ export const updateMe = async (req: Request, res: Response, next: NextFunction) 
 
 export const sendOtp = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const phone = req.body.phone as string
+    const { phone, referralCode } = req.body as { phone: string; referralCode?: string }
+    if (referralCode) {
+      const existingRider = await prisma.rider.findUnique({ where: { phone }, select: { id: true } })
+      if (existingRider) {
+        throw new AppError("Account already exists. Login without referral code", 400)
+      }
+      await validateReferralCode(referralCode)
+    }
     const endpoint = `https://control.msg91.com/api/v5/otp?template_id=${MSG91_OTP_TEMPLATE_ID}&mobile=91${phone}&otp_length=6&otp_expiry=5`
 
     //cooldown
@@ -87,7 +94,7 @@ export const sendOtp = async (req: Request, res: Response, next: NextFunction) =
 
     const sessionId = randomUUID()
     const key = `otp:session:${sessionId}`
-    const value = JSON.stringify({ phone })
+    const value = JSON.stringify(referralCode ? { phone, referralCode } : { phone })
 
     const ok = await redisSet(key, value, 300)
     if (!ok) {
@@ -103,12 +110,13 @@ export const sendOtp = async (req: Request, res: Response, next: NextFunction) =
 
 export const verifyOtp = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { otp, sessionId, referralCode } = req.body as { otp: string; sessionId: string; referralCode?: string }
+    const { otp, sessionId } = req.body
     const sessionKey = `otp:session:${sessionId}`
     const result = await redisGet(sessionKey)
     if(!result.ok || !result.value) throw new AppError("Couldnt find session, resend otp", 404) 
     
-    const sessionData = JSON.parse(result.value) as { phone: string}
+    const sessionData = JSON.parse(result.value) as { phone: string; referralCode?: string }
+    const referralCode = sessionData.referralCode
 
     const attemptsKey = `otp:attempts:${sessionId}`
     const attempts = await redis.incr(attemptsKey)
