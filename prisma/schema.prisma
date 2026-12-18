@@ -45,6 +45,22 @@ enum RideStatus {
   CANCELLED
 }
 
+enum CampaignStatus {
+  DRAFT
+  SCHEDULED
+  PROCESSING
+  SENT
+  CANCELLED
+  EXPIRED
+  FAILED
+}
+
+enum CampaignAudience {
+  ALL_RIDERS
+  ACTIVE_RIDERS
+  SPECIFIC_IDS
+}
+
 model Permission {
   id          String  @id @default(uuid(7))
   resource    String
@@ -80,6 +96,7 @@ model OpsUser {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
   auditLogs    AuditLog[]
+  campaigns    Campaign[]
 
   @@index([roleId])
   @@map("ops_users")
@@ -256,4 +273,31 @@ model AuditLog {
 
   @@index([actorId, createdAt])
   @@map("audit_logs")
+}
+
+model Campaign {
+  id             String           @id @default(uuid(7))
+  title          String
+  body           String
+  screen         String           @db.VarChar(32)
+  audience       CampaignAudience
+  riderIds       String[]         @default([])
+  status         CampaignStatus   @default(DRAFT)
+  scheduledAt    DateTime?
+  expiresAt      DateTime?
+  cursorRiderId  String?
+  sentCount      Int              @default(0)
+  failedCount    Int              @default(0)
+  skippedCount   Int              @default(0)
+  startedAt      DateTime?
+  completedAt    DateTime?
+  lastError      String?
+  createdById    String
+  createdBy      OpsUser          @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([status, scheduledAt])
+  @@index([createdById])
+  @@map("campaigns")
 }

@@ -35,6 +35,10 @@ export const PERMISSION_REGISTRY = [
     resource: "ledger",
     actions: ["read"]
   },
+  {
+    resource: "campaign",
+    actions: ["read", "create", "edit", "cancel"]
+  },
 ] as const
 
 export type AppResource = (typeof PERMISSION_REGISTRY)[number]["resource"]

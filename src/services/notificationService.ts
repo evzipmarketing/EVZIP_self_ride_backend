@@ -88,3 +88,91 @@ export async function sendPushNotification(input: SendPushInput): Promise<{ tick
 
   return { tickets }
 }
+
+export type BatchPushMessage = {
+  pushToken: string
+  title: string
+  body: string
+  channelId?: "ride-updates" | "promotions"
+  data?: Record<string, unknown>
+  /** Seconds until expiry for Expo TTL; omit if none. */
+  ttlSeconds?: number
+}
+
+export type BatchPushOutcome = {
+  pushToken: string
+  ok: boolean
+  deviceGone: boolean
+}
+
+/**
+ * Sends many Expo pushes in SDK chunks (~100). Clears Rider.pushToken on DeviceNotRegistered.
+ * Returns per-token outcomes aligned to input order (invalid tokens count as failed, not sent).
+ */
+export async function sendPushNotificationBatch(
+  messages: BatchPushMessage[],
+): Promise<{ outcomes: BatchPushOutcome[]; tickets: ExpoPushTicket[] }> {
+  const outcomes: BatchPushOutcome[] = []
+  const tickets: ExpoPushTicket[] = []
+  const validMessages: ExpoPushMessage[] = []
+  const validTokens: string[] = []
+
+  for (const msg of messages) {
+    if (!Expo.isExpoPushToken(msg.pushToken)) {
+      outcomes.push({ pushToken: msg.pushToken, ok: false, deviceGone: false })
+      continue
+    }
+    const expoMessage: ExpoPushMessage = {
+      to: msg.pushToken,
+      sound: "default",
+      title: msg.title,
+      body: msg.body,
+      data: msg.data ?? {},
+      ...(msg.channelId ? { channelId: msg.channelId } : {}),
+      ...(typeof msg.ttlSeconds === "number" && msg.ttlSeconds > 0 ? { ttl: msg.ttlSeconds } : {}),
+    }
+    validMessages.push(expoMessage)
+    validTokens.push(msg.pushToken)
+  }
+
+  if (validMessages.length === 0) {
+    return { outcomes, tickets }
+  }
+
+  const chunks = expo.chunkPushNotifications(validMessages)
+  let ticketOffset = 0
+
+  try {
+    for (const chunk of chunks) {
+      const chunkTickets = await expo.sendPushNotificationsAsync(chunk)
+      tickets.push(...chunkTickets)
+
+      for (let i = 0; i < chunkTickets.length; i++) {
+        const ticket = chunkTickets[i]!
+        const pushToken = validTokens[ticketOffset + i]!
+        const deviceGone = ticketIndicatesDeviceGone(ticket)
+        if (deviceGone) {
+          console.warn("Expo DeviceNotRegistered; clearing push token", { token: tokenSuffix(pushToken) })
+          await clearStalePushToken(pushToken)
+        } else if (ticket.status === "error") {
+          console.warn("Expo push ticket error", {
+            token: tokenSuffix(pushToken),
+            message: ticket.message,
+            details: "details" in ticket ? ticket.details : undefined,
+          })
+        }
+        outcomes.push({
+          pushToken,
+          ok: ticket.status === "ok",
+          deviceGone,
+        })
+      }
+      ticketOffset += chunkTickets.length
+    }
+  } catch (error) {
+    console.error("Expo push batch send failed", { count: validMessages.length, error })
+    throw new AppError("Could not send push notification batch", 502)
+  }
+
+  return { outcomes, tickets }
+}

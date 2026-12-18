@@ -2,6 +2,7 @@ import { Router } from "express"
 
 import auditRouter from "./audit.js"
 import authRouter from "./auth.js"
+import campaignsRouter from "./campaigns.js"
 import hubsRouter from "./hubs.js"
 import ledgerRouter from "./ledger.js"
 import paymentsRouter from "./payments.js"
@@ -33,4 +34,7 @@ r.use("/hubs", hubsRouter)
 
 r.use("/vehicles", vehiclesRouter)
 
+r.use("/campaigns", campaignsRouter)
+
 export default r
+
