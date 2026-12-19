@@ -21,6 +21,7 @@ export const createVehicleCategory = async (req: Request, res: Response) => {
       name: input.name,
       rates: {
         create: {
+          baseFarePaise: input.baseFarePaise,
           ratePerMinutePaise: input.ratePerMinutePaise,
           idleRatePerMinutePaise: input.idleRatePerMinutePaise,
         },
@@ -94,6 +95,7 @@ export const createRateCharge = async (req: Request, res: Response) => {
     const rateCharge = await tx.rateCharge.create({
       data: {
         categoryId,
+        baseFarePaise: input.baseFarePaise,
         ratePerMinutePaise: input.ratePerMinutePaise,
         idleRatePerMinutePaise: input.idleRatePerMinutePaise,
         effectiveFrom: now,

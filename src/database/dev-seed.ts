@@ -37,7 +37,7 @@ const main = async () => {
     update: {},
     create: {
       name: "Scooter",
-      rates: { create: { ratePerMinutePaise: 200, idleRatePerMinutePaise: 100 } },
+      rates: { create: { baseFarePaise: 1000, ratePerMinutePaise: 200, idleRatePerMinutePaise: 100 } },
     },
   })
 

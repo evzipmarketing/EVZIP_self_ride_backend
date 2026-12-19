@@ -162,6 +162,7 @@ model RateCharge {
   id                     String          @id @default(uuid(7))
   categoryId             String
   category               VehicleCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  baseFarePaise          Int
   ratePerMinutePaise     Int
   idleRatePerMinutePaise Int
   effectiveFrom          DateTime        @default(now())
@@ -207,6 +208,7 @@ model Ride {
   status                  RideStatus @default(ACTIVE)
   startedAt               DateTime   @default(now())
   endedAt                 DateTime?
+  baseFarePaise           Int
   ratePerMinutePaise      Int
   idleRatePerMinutePaise  Int
   fareAmountPaise         Int? // paise
