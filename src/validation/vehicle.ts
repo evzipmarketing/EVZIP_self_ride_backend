@@ -7,6 +7,7 @@ const currentYear = new Date().getFullYear()
 
 export const createVehicleSchema = z.object({
   registrationNumber: z.string().trim().min(1, "registrationNumber is required").max(15).transform((value) => value.toUpperCase()),
+  batteryId: optionalText(100),
   hubId: z.string().uuid("hubId must be a valid UUID"),
   make: optionalText(100),
   model: optionalText(100),

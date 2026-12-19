@@ -134,8 +134,8 @@ model Hub {
   state     String
   address   String
   pinCode   String    @db.Char(6)
-  latitude  Float?
-  longitude Float?
+  latitude  Float
+  longitude Float
   isActive  Boolean   @default(true)
   deletedAt DateTime?
   vehicles  Vehicle[]
@@ -150,6 +150,7 @@ model Hub {
 model Vehicle {
   id                 String    @id @default(uuid(7))
   registrationNumber String    @unique @db.VarChar(15)
+  batteryId          String?   @unique @db.VarChar(100)
   hubId              String
   hub                Hub       @relation(fields: [hubId], references: [id], onDelete: Restrict)
   make               String?

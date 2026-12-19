@@ -46,8 +46,8 @@ export const createHub = async (req: Request, res: Response) => {
         state: input.state,
         address: input.address,
         pinCode: input.pinCode,
-        latitude: input.latitude ?? null,
-        longitude: input.longitude ?? null,
+        latitude: input.latitude,
+        longitude: input.longitude,
         isActive: input.isActive ?? true,
       },
     })

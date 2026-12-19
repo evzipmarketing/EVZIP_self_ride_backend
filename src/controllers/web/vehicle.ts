@@ -12,6 +12,7 @@ export const createVehicle = async (req: Request, res: Response) => {
   const vehicle = await prisma.vehicle.create({
     data: {
       registrationNumber: input.registrationNumber,
+      batteryId: input.batteryId,
       hubId: input.hubId,
       make: input.make,
       model: input.model,
@@ -72,6 +73,7 @@ export const updateVehicle = async (req: Request, res: Response) => {
     where: { id: existing.id },
     data: {
       registrationNumber: input.registrationNumber,
+      batteryId: input.batteryId,
       hubId: input.hubId,
       make: input.make,
       model: input.model,

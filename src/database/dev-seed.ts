@@ -35,6 +35,7 @@ const main = async () => {
   const vehicles = [
     {
       registrationNumber: "TS09AB1234",
+      batteryId: "BAT-DEV-001",
       hubId: hitech.id,
       make: "Ather",
       model: "450X",
@@ -43,6 +44,7 @@ const main = async () => {
     },
     {
       registrationNumber: "TS09CD5678",
+      batteryId: "BAT-DEV-002",
       hubId: gachibowli.id,
       make: "Ola Electric",
       model: "S1 Pro",
@@ -54,7 +56,7 @@ const main = async () => {
   for (const vehicle of vehicles) {
     await prisma.vehicle.upsert({
       where: { registrationNumber: vehicle.registrationNumber },
-      update: { hubId: vehicle.hubId, isActive: true, deletedAt: null },
+      update: { hubId: vehicle.hubId, batteryId: vehicle.batteryId, isActive: true, deletedAt: null },
       create: vehicle,
     })
   }

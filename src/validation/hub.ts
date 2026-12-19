@@ -9,8 +9,8 @@ export const createHubSchema = z.object({
   state: requiredText("state", 100),
   address: requiredText("address", 255),
   pinCode: z.string().trim().regex(/^\d{6}$/, "pinCode must be 6 digits"),
-  latitude: z.number().min(-90).max(90).nullable().optional(),
-  longitude: z.number().min(-180).max(180).nullable().optional(),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
   isActive: z.boolean().optional(),
 }).strict()
 
