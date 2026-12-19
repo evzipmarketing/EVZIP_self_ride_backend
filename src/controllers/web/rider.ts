@@ -17,15 +17,15 @@ const riderSelect = {
   lastLoginAt: true,
   createdAt: true,
   updatedAt: true,
-  wallet: { select: { topupBalance: true, referralBalance: true } },
+  wallet: { select: { topupBalancePaise: true, referralBalancePaise: true } },
 } satisfies Prisma.RiderSelect
 
-const withWalletBalance = <T extends { wallet: { topupBalance: number; referralBalance: number } | null }>(rider: T) => ({
+const withWalletBalance = <T extends { wallet: { topupBalancePaise: number; referralBalancePaise: number } | null }>(rider: T) => ({
   ...rider,
   wallet: rider.wallet && {
-    balance: rider.wallet.topupBalance + rider.wallet.referralBalance,
-    topupBalance: rider.wallet.topupBalance,
-    referralBalance: rider.wallet.referralBalance,
+    balancePaise: rider.wallet.topupBalancePaise + rider.wallet.referralBalancePaise,
+    topupBalancePaise: rider.wallet.topupBalancePaise,
+    referralBalancePaise: rider.wallet.referralBalancePaise,
   },
 })
 
@@ -73,7 +73,7 @@ export const getRider = async (req: Request, res: Response) => {
           id: true,
           razorpayOrderId: true,
           razorpayPaymentId: true,
-          amount: true,
+          amountPaise: true,
           status: true,
           method: true,
           paidAt: true,

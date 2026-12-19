@@ -6,7 +6,7 @@ const RAZORPAY_ORDERS_URL = "https://api.razorpay.com/v1/orders"
 
 type RazorpayOrder = { id: string; amount: number; currency: string; status: string }
 
-export const createRazorpayOrder = async (input: { amount: number; riderId: string }) => {
+export const createRazorpayOrder = async (input: { amountPaise: number; riderId: string }) => {
   const auth = Buffer.from(`${envConfig.RAZORPAY_KEY_ID}:${envConfig.RAZORPAY_KEY_SECRET}`).toString("base64")
   let response: Response
   try {
@@ -14,7 +14,7 @@ export const createRazorpayOrder = async (input: { amount: number; riderId: stri
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Basic ${auth}` },
       body: JSON.stringify({
-        amount: input.amount * 100,
+        amount: input.amountPaise,
         currency: "INR",
         notes: { riderId: input.riderId },
       }),

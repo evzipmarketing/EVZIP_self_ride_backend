@@ -176,7 +176,7 @@ model Ride {
   status     RideStatus @default(ACTIVE)
   startedAt  DateTime   @default(now())
   endedAt    DateTime?
-  fareAmount Int? // rupees
+  fareAmountPaise Int? // paise
   createdAt  DateTime   @default(now())
   updatedAt  DateTime   @updatedAt
 
@@ -190,8 +190,8 @@ model Wallet {
   id              String         @id @default(uuid(7))
   riderId         String         @unique
   rider           Rider          @relation(fields: [riderId], references: [id], onDelete: Restrict)
-  topupBalance    Int            @default(0) //in rupees, refundable
-  referralBalance Int            @default(0) //in rupees, non-refundable
+  topupBalancePaise    Int            @default(0) // paise, refundable
+  referralBalancePaise Int            @default(0) // paise, non-refundable
   ledger          WalletLedger[]
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
@@ -206,8 +206,8 @@ model WalletLedger {
   type              WalletTxType
   refType           WalletTxRef
   refId             String
-  amount            Int
-  balanceAfter      Int
+  amountPaise       Int
+  balanceAfterPaise Int
   note              String?
   createdAt         DateTime     @default(now())
 
@@ -224,8 +224,8 @@ model Referral {
   referee        Rider          @relation("ReferralReferee", fields: [refereeId], references: [id], onDelete: Restrict)
   code           String         @db.VarChar(12)
   status         ReferralStatus @default(PENDING)
-  referrerReward Int
-  refereeReward  Int
+  referrerRewardPaise Int
+  refereeRewardPaise  Int
   rewardedAt     DateTime?
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
@@ -240,7 +240,7 @@ model PaymentOrder {
   rider             Rider         @relation(fields: [riderId], references: [id], onDelete: Restrict)
   razorpayOrderId   String        @unique
   razorpayPaymentId String?       @unique
-  amount            Int
+  amountPaise       Int
   status            PaymentStatus @default(CREATED)
   method            String?
   failureReason     String?

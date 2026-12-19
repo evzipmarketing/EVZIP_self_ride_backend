@@ -43,14 +43,14 @@ export const getReferral = async (req: Request, res: Response) => {
   const code = await getOrCreateReferralCode(riderId)
   const referrals = await prisma.referral.findMany({
     where: { referrerId: riderId },
-    select: { status: true, referrerReward: true },
+    select: { status: true, referrerRewardPaise: true },
   })
   const rewarded = referrals.filter((referral) => referral.status === "REWARDED")
   success(res, {
     code,
     referredCount: referrals.filter((referral) => referral.status !== "CANCELLED").length,
     rewardedCount: rewarded.length,
-    totalEarned: rewarded.reduce((sum, referral) => sum + referral.referrerReward, 0),
+    totalEarnedPaise: rewarded.reduce((sum, referral) => sum + referral.referrerRewardPaise, 0),
   })
 }
 

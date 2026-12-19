@@ -38,8 +38,8 @@ export const razorpayWebhook = async (req: Request, res: Response) => {
     }
 
     if (event.event === "payment.captured") {
-        if (payment.amount !== order.amount * 100) {
-            console.error("Razorpay webhook: amount mismatch", { orderId: order.id, expected: order.amount * 100, got: payment.amount })
+        if (payment.amount !== order.amountPaise) {
+            console.error("Razorpay webhook: amount mismatch", { orderId: order.id, expected: order.amountPaise, got: payment.amount })
             return res.json({ received: true })
         }
 

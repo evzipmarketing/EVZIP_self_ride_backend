@@ -9,15 +9,15 @@ import { AppError } from "../../utils/errors.js"
 export const createTopupOrder = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const riderId = req.rider!.id
-        const amount = req.body.amount as number
+        const amountPaise = req.body.amountPaise as number
 
-        const rpOrder = await createRazorpayOrder({ amount, riderId })
+        const rpOrder = await createRazorpayOrder({ amountPaise, riderId })
         await prisma.paymentOrder.create(
           { 
               data: { 
                   riderId, 
                   razorpayOrderId: rpOrder.id, 
-                  amount 
+                  amountPaise 
               } 
           }
         )
@@ -26,7 +26,7 @@ export const createTopupOrder = async (req: Request, res: Response, next: NextFu
           res, 
           { 
               orderId: rpOrder.id, 
-              amount,  
+              amountPaise,  
               keyId: envConfig.RAZORPAY_KEY_ID 
           },
           201
@@ -44,9 +44,9 @@ export const getWallet = async (req: Request, res: Response) => {
     }
 
     success(res, {
-        balance: wallet.topupBalance + wallet.referralBalance,
-        topupBalance: wallet.topupBalance,
-        referralBalance: wallet.referralBalance,
+        balancePaise: wallet.topupBalancePaise + wallet.referralBalancePaise,
+        topupBalancePaise: wallet.topupBalancePaise,
+        referralBalancePaise: wallet.referralBalancePaise,
     })
 }
 
@@ -75,13 +75,13 @@ export const listTopups = async (req: Request, res: Response) => {
         orderBy: [{ paidAt: "desc" }, { id: "desc" }],
         take: limit + 1,
         ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-        select: { id: true, amount: true, paidAt: true, razorpayPaymentId: true },
+        select: { id: true, amountPaise: true, paidAt: true, razorpayPaymentId: true },
     })
 
     const hasMore = orders.length > limit
     const page = hasMore ? orders.slice(0, limit) : orders
     success(res, {
-        items: page.map((order) => ({ paymentId: order.razorpayPaymentId, amount: order.amount, paidAt: order.paidAt })),
+        items: page.map((order) => ({ paymentId: order.razorpayPaymentId, amountPaise: order.amountPaise, paidAt: order.paidAt })),
         nextCursor: hasMore ? page[page.length - 1].id : null,
     })
 }

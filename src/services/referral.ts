@@ -2,8 +2,8 @@ import type { Prisma } from "../generated/prisma/client.js"
 import { prisma } from "../database/prisma.js"
 import { AppError } from "../utils/errors.js"
 
-const REFERRER_REWARD = 100
-const REFEREE_REWARD = 50
+const REFERRER_REWARD_PAISE = 10000
+const REFEREE_REWARD_PAISE = 5000
 const MAX_REFERRALS = 5
 
 type Db = Pick<Prisma.TransactionClient, "rider" | "referral">
@@ -48,14 +48,14 @@ export const applyReferralInTx = async (tx: Prisma.TransactionClient, riderId: s
       code,
       status: "REWARDED",
       rewardedAt: new Date(),
-      referrerReward: REFERRER_REWARD,
-      refereeReward: REFEREE_REWARD,
+      referrerRewardPaise: REFERRER_REWARD_PAISE,
+      refereeRewardPaise: REFEREE_REWARD_PAISE,
     },
-    select: { id: true, status: true, referrerReward: true, refereeReward: true, createdAt: true },
+    select: { id: true, status: true, referrerRewardPaise: true, refereeRewardPaise: true, createdAt: true },
   })
   const referrerWallet = await tx.wallet.update({
     where: { riderId: referrer.id },
-    data: { referralBalance: { increment: REFERRER_REWARD } },
+    data: { referralBalancePaise: { increment: REFERRER_REWARD_PAISE } },
   })
   await tx.walletLedger.create({
     data: {
@@ -63,13 +63,13 @@ export const applyReferralInTx = async (tx: Prisma.TransactionClient, riderId: s
       type: "CREDIT",
       refType: "REFERRAL",
       refId: `${referral.id}:referrer`,
-      amount: REFERRER_REWARD,
-      balanceAfter: referrerWallet.topupBalance + referrerWallet.referralBalance,
+      amountPaise: REFERRER_REWARD_PAISE,
+      balanceAfterPaise: referrerWallet.topupBalancePaise + referrerWallet.referralBalancePaise,
     },
   })
   const refereeWallet = await tx.wallet.update({
     where: { riderId },
-    data: { referralBalance: { increment: REFEREE_REWARD } },
+    data: { referralBalancePaise: { increment: REFEREE_REWARD_PAISE } },
   })
   await tx.walletLedger.create({
     data: {
@@ -77,8 +77,8 @@ export const applyReferralInTx = async (tx: Prisma.TransactionClient, riderId: s
       type: "CREDIT",
       refType: "REFERRAL",
       refId: `${referral.id}:referee`,
-      amount: REFEREE_REWARD,
-      balanceAfter: refereeWallet.topupBalance + refereeWallet.referralBalance,
+      amountPaise: REFEREE_REWARD_PAISE,
+      balanceAfterPaise: refereeWallet.topupBalancePaise + refereeWallet.referralBalancePaise,
     },
   })
   return referral

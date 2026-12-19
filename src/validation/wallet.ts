@@ -1,10 +1,10 @@
 import { z } from "zod"
 
-export const MIN_TOPUP = 50
-export const MAX_TOPUP = 5000
+export const MIN_TOPUP_PAISE = 5000
+export const MAX_TOPUP_PAISE = 500000
 
 export const topupOrderSchema = z.object({
-  amount: z.number().int().min(MIN_TOPUP).max(MAX_TOPUP),
+  amountPaise: z.number().int().min(MIN_TOPUP_PAISE).max(MAX_TOPUP_PAISE),
 })
 
 export const topupVerifySchema = z.object({

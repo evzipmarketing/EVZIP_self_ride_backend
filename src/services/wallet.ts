@@ -17,18 +17,23 @@ export const topupWallet = async (input: { riderId: string; orderId: string; pay
     })
 
     if (claim.count === 0) {
-      // already credited by an earlier verify or webhook: return current balance, do not credit again
+      // already credited by an earlier verify or webhook: return current balance, will not credit again
       const wallet = await tx.wallet.findUnique({ where: { riderId: input.riderId } })
-      const topupBalance = wallet?.topupBalance ?? 0
-      const referralBalance = wallet?.referralBalance ?? 0
-      return { amount: order.amount, balance: topupBalance + referralBalance, topupBalance, referralBalance }
+      const topupBalancePaise = wallet?.topupBalancePaise ?? 0
+      const referralBalancePaise = wallet?.referralBalancePaise ?? 0
+      return {
+        amountPaise: order.amountPaise,
+        balancePaise: topupBalancePaise + referralBalancePaise,
+        topupBalancePaise,
+        referralBalancePaise,
+      }
     }
 
     const wallet = await tx.wallet.update({
       where: { riderId: input.riderId },
-      data: { topupBalance: { increment: order.amount } },
+      data: { topupBalancePaise: { increment: order.amountPaise } },
     })
-    const balance = wallet.topupBalance + wallet.referralBalance
+    const balancePaise = wallet.topupBalancePaise + wallet.referralBalancePaise
 
     await tx.walletLedger.create({
       data: {
@@ -36,11 +41,16 @@ export const topupWallet = async (input: { riderId: string; orderId: string; pay
         type: "CREDIT",
         refType: "TOPUP",
         refId: input.paymentId,
-        amount: order.amount,
-        balanceAfter: balance,
+        amountPaise: order.amountPaise,
+        balanceAfterPaise: balancePaise,
       },
     })
 
-    return { amount: order.amount, balance, topupBalance: wallet.topupBalance, referralBalance: wallet.referralBalance }
+    return {
+      amountPaise: order.amountPaise,
+      balancePaise,
+      topupBalancePaise: wallet.topupBalancePaise,
+      referralBalancePaise: wallet.referralBalancePaise,
+    }
   })
 }
