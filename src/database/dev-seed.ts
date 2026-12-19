@@ -32,10 +32,20 @@ const main = async () => {
     },
   })
 
+  const standard = await prisma.vehicleCategory.upsert({
+    where: { name: "Scooter" },
+    update: {},
+    create: {
+      name: "Scooter",
+      rates: { create: { ratePerMinutePaise: 200, idleRatePerMinutePaise: 100 } },
+    },
+  })
+
   const vehicles = [
     {
       registrationNumber: "TS09AB1234",
       batteryId: "BAT-DEV-001",
+      categoryId: standard.id,
       hubId: hitech.id,
       make: "Ather",
       model: "450X",
@@ -45,6 +55,7 @@ const main = async () => {
     {
       registrationNumber: "TS09CD5678",
       batteryId: "BAT-DEV-002",
+      categoryId: standard.id,
       hubId: gachibowli.id,
       make: "Ola Electric",
       model: "S1 Pro",
@@ -56,11 +67,12 @@ const main = async () => {
   for (const vehicle of vehicles) {
     await prisma.vehicle.upsert({
       where: { registrationNumber: vehicle.registrationNumber },
-      update: { hubId: vehicle.hubId, batteryId: vehicle.batteryId, isActive: true, deletedAt: null },
+      update: { hubId: vehicle.hubId, batteryId: vehicle.batteryId, categoryId: vehicle.categoryId, isActive: true, deletedAt: null },
       create: vehicle,
     })
   }
 
+  console.log(`Seeded/checked category: ${standard.name}`)
   console.log(`Seeded/checked hubs: ${hitech.hubCode}, ${gachibowli.hubCode}`)
   console.log(`Seeded/checked vehicles: ${vehicles.map((vehicle) => vehicle.registrationNumber).join(", ")}`)
   await prisma.$disconnect()

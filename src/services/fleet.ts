@@ -4,7 +4,10 @@ import { AppError } from "../utils/errors.js"
 export const activeHubWhere = { deletedAt: null } as const
 export const activeVehicleWhere = { deletedAt: null } as const
 export const usableVehicleWhere = { deletedAt: null, isActive: true } as const
-export const vehicleInclude = { hub: { select: { id: true, name: true, hubCode: true, city: true } } } as const
+export const vehicleInclude = {
+  hub: { select: { id: true, name: true, hubCode: true, city: true } },
+  category: { select: { id: true, name: true } },
+} as const
 
 export const softDeleteData = () => ({ deletedAt: new Date(), isActive: false })
 
@@ -14,6 +17,14 @@ export const requireActiveHub = async (id: string) => {
     throw new AppError("Hub not found", 404)
   }
   return hub
+}
+
+export const requireCategory = async (id: string) => {
+  const category = await prisma.vehicleCategory.findUnique({ where: { id } })
+  if (!category) {
+    throw new AppError("Vehicle category not found", 404)
+  }
+  return category
 }
 
 export const requireActiveVehicle = async (id: string) => {

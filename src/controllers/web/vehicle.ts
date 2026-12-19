@@ -1,18 +1,20 @@
 import type { Request, Response } from "express"
 import { prisma } from "../../database/prisma.js"
 import type { Prisma } from "../../generated/prisma/client.js"
-import { activeVehicleWhere, requireActiveHub, requireActiveVehicle, softDeleteData, vehicleInclude } from "../../services/fleet.js"
+import { activeVehicleWhere, requireCategory, requireActiveHub, requireActiveVehicle, softDeleteData, vehicleInclude } from "../../services/fleet.js"
 import { success } from "../../utils/http.js"
 import { logAudit } from "../../utils/audit.js"
 import type { CreateVehicleInput, ListVehiclesQuery, UpdateVehicleInput } from "../../validation/vehicle.js"
 
 export const createVehicle = async (req: Request, res: Response) => {
   const input = req.body as CreateVehicleInput
+  await requireCategory(input.categoryId)
   await requireActiveHub(input.hubId)
   const vehicle = await prisma.vehicle.create({
     data: {
       registrationNumber: input.registrationNumber,
       batteryId: input.batteryId,
+      categoryId: input.categoryId,
       hubId: input.hubId,
       make: input.make,
       model: input.model,
@@ -66,6 +68,9 @@ export const getVehicle = async (req: Request, res: Response) => {
 export const updateVehicle = async (req: Request, res: Response) => {
   const input = req.body as UpdateVehicleInput
   const existing = await requireActiveVehicle(String(req.params.id))
+  if (input.categoryId !== undefined) {
+    await requireCategory(input.categoryId)
+  }
   if (input.hubId !== undefined) {
     await requireActiveHub(input.hubId)
   }
@@ -74,6 +79,7 @@ export const updateVehicle = async (req: Request, res: Response) => {
     data: {
       registrationNumber: input.registrationNumber,
       batteryId: input.batteryId,
+      categoryId: input.categoryId,
       hubId: input.hubId,
       make: input.make,
       model: input.model,

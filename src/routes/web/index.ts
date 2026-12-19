@@ -10,6 +10,7 @@ import rbacRoutes from "./rbac.js"
 import ridersRouter from "./riders.js"
 import ridesRouter from "./rides.js"
 import usersRouter from "./users.js"
+import vehicleCategoriesRouter from "./vehicleCategories.js"
 import vehiclesRouter from "./vehicles.js"
 
 const r = Router()
@@ -31,6 +32,8 @@ r.use("/audit-logs", auditRouter)
 r.use("/rides", ridesRouter)
 
 r.use("/hubs", hubsRouter)
+
+r.use("/vehicle-categories", vehicleCategoriesRouter)
 
 r.use("/vehicles", vehiclesRouter)
 

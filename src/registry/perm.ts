@@ -20,6 +20,10 @@ export const PERMISSION_REGISTRY = [
     actions: ["read", "create", "edit", "delete"] 
   },
   {
+    resource: "vehicleCategory",
+    actions: ["read", "create", "edit"]
+  },
+  {
     resource: "rider",
     actions: ["read", "status:update"]
   },

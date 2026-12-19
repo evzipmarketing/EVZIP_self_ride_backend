@@ -147,39 +147,71 @@ model Hub {
   @@map("hubs")
 }
 
+model VehicleCategory {
+  id        String       @id @default(uuid(7))
+  name      String       @unique @db.VarChar(100)
+  rates     RateCharge[]
+  vehicles  Vehicle[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@map("vehicle_categories")
+}
+
+model RateCharge {
+  id                     String          @id @default(uuid(7))
+  categoryId             String
+  category               VehicleCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  ratePerMinutePaise     Int
+  idleRatePerMinutePaise Int
+  effectiveFrom          DateTime        @default(now())
+  isActive               Boolean         @default(true)
+  deactivatedAt          DateTime?
+  createdAt              DateTime        @default(now())
+
+  @@index([categoryId, isActive])
+  @@index([categoryId, effectiveFrom])
+  @@map("rate_charges")
+}
+
 model Vehicle {
-  id                 String    @id @default(uuid(7))
-  registrationNumber String    @unique @db.VarChar(15)
-  batteryId          String?   @unique @db.VarChar(100)
+  id                 String          @id @default(uuid(7))
+  registrationNumber String          @unique @db.VarChar(15)
+  batteryId          String?         @unique @db.VarChar(100)
+  categoryId         String
+  category           VehicleCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   hubId              String
-  hub                Hub       @relation(fields: [hubId], references: [id], onDelete: Restrict)
+  hub                Hub             @relation(fields: [hubId], references: [id], onDelete: Restrict)
   make               String?
   model              String?
   color              String?
   year               Int?
-  isActive           Boolean   @default(true)
+  isActive           Boolean         @default(true)
   deletedAt          DateTime?
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
   rides              Ride[]
 
+  @@index([categoryId])
   @@index([hubId])
   @@index([deletedAt])
   @@map("vehicles")
 }
 
 model Ride {
-  id         String     @id @default(uuid(7))
-  riderId    String
-  rider      Rider      @relation(fields: [riderId], references: [id], onDelete: Restrict)
-  vehicleId  String
-  vehicle    Vehicle    @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
-  status     RideStatus @default(ACTIVE)
-  startedAt  DateTime   @default(now())
-  endedAt    DateTime?
-  fareAmountPaise Int? // paise
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
+  id                      String     @id @default(uuid(7))
+  riderId                 String
+  rider                   Rider      @relation(fields: [riderId], references: [id], onDelete: Restrict)
+  vehicleId               String
+  vehicle                 Vehicle    @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  status                  RideStatus @default(ACTIVE)
+  startedAt               DateTime   @default(now())
+  endedAt                 DateTime?
+  ratePerMinutePaise      Int
+  idleRatePerMinutePaise  Int
+  fareAmountPaise         Int? // paise
+  createdAt               DateTime   @default(now())
+  updatedAt               DateTime   @updatedAt
 
   @@index([riderId, createdAt])
   @@index([vehicleId, createdAt])
